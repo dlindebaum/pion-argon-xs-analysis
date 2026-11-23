@@ -49,7 +49,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
     
     return {"p_inst" : mc.recoParticles.beam_inst_momentum, "KE_ff" : mc.true_particles.beam_KE_front_face, "weights" : mc_weights}
 
-@common.timer
 @application.main("upstream_loss")
 def main(args : argparse.Namespace):
     plotting.styles.set_plot_style(False)

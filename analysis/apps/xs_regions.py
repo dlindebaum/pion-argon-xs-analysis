@@ -38,7 +38,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
 
     return ri
 
-@common.timer
 @application.main("region_plots")
 def main(args : argparse.Namespace):
     plotting.styles.set_plot_style(True)

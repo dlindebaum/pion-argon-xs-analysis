@@ -66,7 +66,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
     beam_dir = vector.normalize(vector.sub(end_pos, start_pos))
     return {"start_pos" : start_pos, "end_pos" : end_pos, "beam_dir": beam_dir}
 
-@common.timer
 @application.main("beam_quality")
 def main(args):
     outdir = args.out + "beam_quality/"

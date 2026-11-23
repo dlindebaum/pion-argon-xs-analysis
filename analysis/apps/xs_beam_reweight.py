@@ -105,7 +105,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
 
     return output
 
-@common.timer
 @application.main("beam_reweight")
 def main(args : argparse.Namespace):
     plotting.styles.set_plot_style(extend_colors = True, dpi = 100)

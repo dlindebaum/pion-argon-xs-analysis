@@ -98,7 +98,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
 
     return output
 
-@common.timer
 @application.main("shower_energy_correction")
 def main(args):
     plotting.styles.set_plot_style(False)

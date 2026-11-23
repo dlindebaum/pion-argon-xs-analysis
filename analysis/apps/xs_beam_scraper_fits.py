@@ -50,7 +50,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
 
     return {"beam_inst_KE" : beam_inst_KE, "true_ffKE" : true_ffKE, "beam_inst_x" : beam_inst_x, "beam_inst_y" : beam_inst_y, "delta_KE_upstream" : delta_KE_upstream}
 
-@common.timer
 @application.main("beam_scraper")
 def main(args : argparse.Namespace):
     plotting.styles.set_plot_style(True)

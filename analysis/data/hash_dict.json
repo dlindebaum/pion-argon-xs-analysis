@@ -1,0 +1,59 @@
+{
+  "normalisation": {
+    "output.dill": "4ced7defa6f85d28de246c9a38e31ea4c18d36b9f5244be2fb31873c1ab537df",
+    "norm.json": "bf14d2fb2534192f22647cae09978cb9430af3a1576a7d8c3aa2aad47f6808ae"
+  },
+  "beam_quality": {
+    "output.dill": "1a2f843c0e67c6f765a8f1222d92a2af938ef8adc0a5f5f51b0a397fa5d5dd29",
+    "mc_beam_quality_fit_values.json": "4a10fbdd1ab4522eef9a3637bcffc30eae1926631049835c3435277e7c2fd868",
+    "data_beam_quality_fit_values.json": "152b6e423d7d82c6746d57a839b835f3c5240bc0f5b313fa423931fb8d133430"
+  },
+  "beam_scraper": {
+    "output.dill": "ae59e2782e1d11e801894ca547f5de25b8587307f2868995da17289077c0226a",
+    "mc_beam_scraper_fit_values.json": "4d988b427513ca692747bb68e6ba73181fa180746d7f2f4e7daeac106b8844cb"
+  },
+  "shower_energy_correction": {
+    "student_t.json": "c5bdf0c91892c29e2ddcabe5a5d6d24a9e6986e13f5db72e1aad8efb7f65466e",
+    "gaussian.json": "ee57fd9bc90f96e3fe7972326468ea553aa720e55d3b3f4fd54f188eab8e85df",
+    "mean.json": "c0d378d47ff7be3763e9cedaa718bd73e12d33dc5dc864d8ae0f3e2ce41b929c"
+  },
+  "selection": {
+    "output_mc.dill": "2c194c7bb904bc05385245cfd9191449594fc47305537a11c8c47a0bf977d25b",
+    "output_data.dill": "64974b01d84030742ea8d78c13f1e18a62ab6587584b8be7f1a3ef93f2677db7",
+    "beam_selection_masks.dill": "8af2a3cf063ac148d09dccc56688ece331691c381785ed2cde2a29d13b069b95",
+    "null_pfo_selection_masks.dill": "f7f18b116dbdbda4550ba44786bdcd28f0a2df95298df6314db93bd2292a6d76",
+    "pi_selection_masks.dill": "d3873cb5fe2bc1993724688db0bbf3e0713cdb96a2517343dc282b6d06c530c0",
+    "photon_selection_masks.dill": "0df9a7b6d82cf8d55a503f1ca160e91c62575acaadbc9d93e426786e2d78c1bd",
+    "loose_pi_selection_masks.dill": "0f8f7dce63b4d532d1b57919af7763b9522ddc0c7fdcfae0fe8a952d3d6db1a2",
+    "loose_photon_selection_masks.dill": "da942b69a82679f7e97b33a5e7dceefee2a57100e27b33f1bb4ea7bde444473a",
+    "pi0_selection_masks.dill": "ff5de5c747e3711197447cbeece0bf47b77eb2118e1b66b0ce3ba88e76511510"
+  },
+  "beam_reweight": {
+    "output.dill": "07bd279877e34a078b6755527e4625f737a108ec8e48caebd95035dd6bcc98bc",
+    "gaussian.json": "759a7e5b1517422bce26965452db4ed36c519ca7b164f91310d26e9ed8eed0bc",
+    "student_t.json": "e0907a47cf1a0bd87353fe87cbaaf4760da37ff1716acfbec324a0e7d89d1697",
+    "poly2d.json": "b618c1342dae949d61cdbdd4fa5b28ac0fd49219892e55e0f7d1cce6dc9a3164",
+    "crystal_ball.json": "763e9768ef22a92576f471bb870f93febd5f7901abef90c8c464b0e5f08e6935",
+    "double_crystal_ball.json": "5051ab22cc320b3b0c312fda8806cda9ac8471a17435bc6fb0010273e28b25ad",
+    "double_gaussian.json": "b4c9cff877d19862a3e23986e477298c13ae1356d9dcbf729247e9732c25defa"
+  },
+  "upstream_loss": {
+    "output.dill": "5e9856ae1e3fca5e902119867a381bb5a4cbba2d4923de340116d7230928969c",
+    "fit_parameters.json": "e4aa2a73ba66a4819549151f95ba2a6d99258a2f36a2de861e37b55cedd5a56f"
+  },
+  "region_plots": null,
+  "analysis_input": {
+    "analysis_input_mc_selected.dill": "4105fc88e8a43272cc57563f032987699a0f09e574def16183137e3bda9f964c",
+    "analysis_input_mc_cheated.dill": "a451cfd97ac61662e85563737295eb47889ed4dab5b92eb6306480582b3041c6",
+    "analysis_input_data_selected.dill": "d2bddcc801e0c6d5eb1e09d13f48a24b862fe60ef76d07b7baf0b146cd3f3aa8"
+  },
+  "mach3_input": {
+    "pdsp_Rabsorption.root": "c0a7b0c9df6a532c40889b6d4ee6cdd09e66e0a96bb8e34e9de4248ea034c474",
+    "pdsp_Rcharge_exchange.root": "926c01b6d13ae0e03c3a4686b8448385332cccd4f10277202de4ea7724986702",
+    "pdsp_Rpion_production.root": "40987c925eab1622944cf5770e487e772393c8e2e15b367f7873e8df8892e4c0",
+    "pdsp_Rescaping.root": "8466e5800f402d504c42de2be294b4f43778563f99f98cd29f8aee3a74287029",
+    "pdsp_Runcategorised.root": "12c2266f39180b959fa7067cd1e2649ed20324bdad36c15e298d764f54c2c89a"
+  },
+  "fit_model": null,
+  "cross_section": null
+}

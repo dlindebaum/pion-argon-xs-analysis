@@ -45,7 +45,6 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
         event_tags = None
     return {"mask" : mask, "tags" : event_tags}
 
-@common.timer
 @application.main("normalisation")
 def main(args):
     plotting.styles.set_plot_style(extend_colors = True)

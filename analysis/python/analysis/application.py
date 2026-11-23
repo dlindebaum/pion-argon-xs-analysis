@@ -13,9 +13,10 @@ from functools import wraps
 
 import awkward as ak
 
-from python.analysis import io, fitting, ntuple, photon_energy_correction, samples, selection, slices, validation
+from python.analysis import common, io, fitting, ntuple, photon_energy_correction, samples, selection, slices, validation
 
 
+@common.timer
 def main(app_name):
     def decorator(func):
         @wraps(func)

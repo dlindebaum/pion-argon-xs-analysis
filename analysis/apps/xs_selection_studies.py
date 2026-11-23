@@ -118,8 +118,6 @@ def run(i, file : ntuple.FileDescriptor, n_events, start, selected_events, args)
         output["regions"] = regions
     return output
 
-
-@common.timer
 @application.main("selection")
 def main(args):
     plotting.styles.set_plot_style(extend_colors = True)
