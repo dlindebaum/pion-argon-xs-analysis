@@ -16,10 +16,10 @@ import awkward as ak
 from python.analysis import common, io, fitting, ntuple, photon_energy_correction, samples, selection, slices, validation
 
 
-@common.timer
 def main(app_name):
     def decorator(func):
         @wraps(func)
+        @common.timer
         def wrapper(args):
             result = func(args)  # Return a hash or dictionary of hashes
             hf = validation.update_hash_file({app_name: result}, args.out)

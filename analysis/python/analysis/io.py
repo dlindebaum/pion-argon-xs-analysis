@@ -14,7 +14,7 @@ import pandas as pd
 import tables
 import uproot
 
-from python.analysis import validation, processing
+from python.analysis import validation
 
 def read_dill(file : str):
     """ Opens and serialises object saved as a dill file. May be remaned to a more general method if dill files are used more commonly.

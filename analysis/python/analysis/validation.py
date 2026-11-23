@@ -12,7 +12,11 @@ from _hashlib import HASH
 
 import dill
 
-from . import io, common
+from rich.console import Console
+from rich.table import Table
+from rich.text import Text
+
+from python.analysis import io
 
 REFERENCE_HASH_FILE = os.environ["PYTHONPATH"] + "/data/hash_dict.json"
 
@@ -34,68 +38,47 @@ def create_hash_from_file(file : str) -> str:
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def create_hash_file(analysis_path : str, skip = ["pdf", "tex"], to_file : bool = True) -> dict[HASH]:
-    """ For an analysis workarea, Create a hash dictionary of every file (recursively), and optionally save to file.
-
-    Args:
-        analysis_path (str): Analysis work area path.
-        skip (list, optional): File extensions to exclude. Defaults to ["pdf", "tex"] (plots and tables).
-        to_file (bool, optional): Write the hash dictionary to a json file. Defaults to True.
-
-    Returns:
-        dict[HASH]: Hash dictionary.
-    """
-    hash_dict = {}
-    for f in common.ls_recursive(analysis_path):
-        file = f.split(analysis_path)[-1]
-        print(file.split("."))
-        file, extension = file.split(".")[-2:]
-
-        app_outdir = file.split("/")[0]
-        fname = file.split("/")[-1]
-        if extension not in skip:
-            hash = create_hash_from_file(f)
-
-            key = f"{fname}.{extension}"
-            if app_outdir == file:
-                hash_dict[file] = hash
-            else:
-                if  app_outdir not in hash_dict:
-                    hash_dict[app_outdir] = {key : hash}
-                else:
-                    hash_dict[app_outdir][key] = hash
-
-    if to_file:
-        out = f"{analysis_path}/.hash_dict.json"
-        print(f"Hash file written to {out}")
-        io.write_json(hash_dict, out)
-
-    return hash_dict
-
-
-def compare_hashes(hash_dict_1 : dict, hash_dict_2 : dict) -> dict:
+def compare_hashes(workarea_hashfile : dict, reference_hashfile : dict, top_level : bool = True) -> dict:
     """ Compare two hash dictionaries to see if hashes are equal.
+        Note the reference hashfile must be complete and contain all hashes to compare to the workarea hashfile.
 
     Args:
-        hash_dict_1 (dict): first hash dictionary.
-        hash_dict_2 (dict): second hash dictionary.
+        workarea_hashfile (dict): first hash dictionary.
+        reference_hashfile (dict): second hash dictionary.
 
     Returns:
         dict: Result of comparing hash dictionaries. 
     """
     out = {}
-    for k, v1 in hash_dict_1.items():
-        if k not in hash_dict_2:
-            print(f"key {k} is not in the hash dictionary being compared.")
-            return
-        v2 = hash_dict_2[k]
+    keys = workarea_hashfile.keys() if top_level else workarea_hashfile.keys() | reference_hashfile.keys()
+    for k in keys:
+        if k not in workarea_hashfile:
+            if isinstance(reference_hashfile[k], dict):
+                out[k] = compare_hashes({}, reference_hashfile[k], top_level=False)
+            else:
+                out[k] = None
+            continue
+        if k not in reference_hashfile:
+            continue
 
-        if (type(v1) == dict) and (type(v2) == dict):
-            res = compare_hashes(v1, v2)
-            out[k] = res
+        workarea_value = workarea_hashfile[k]
+        reference_value = reference_hashfile[k]
+        if isinstance(workarea_value, dict) and isinstance(reference_value, dict):
+            out[k] = compare_hashes(workarea_value, reference_value, top_level=False)
         else:
-            out[k] = v1 == v2
+            out[k] = workarea_value == reference_value
     return out
+
+
+def _flatten_comparison(comparison : dict, parent : str = "") -> list[tuple[str, bool | None]]:
+    rows = []
+    for key, value in comparison.items():
+        path = f"{parent}.{key}" if parent else str(key)
+        if isinstance(value, dict):
+            rows.extend(_flatten_comparison(value, path))
+        else:
+            rows.append((path, value))
+    return rows
 
 
 def update_hash_file(hashes : dict, analysis_path : str) -> str:
@@ -121,3 +104,42 @@ def merge_hash_dict(dicts : list[dict]) -> dict:
                 else:
                     merged_dict[k] = v
     return merged_dict
+
+
+def validate(workarea_hashfile : str, reference_hashfile : str = REFERENCE_HASH_FILE, strict : bool = False) -> dict:
+    comparison = compare_hashes(
+        io.read_json(workarea_hashfile),
+        io.read_json(reference_hashfile),
+    )
+    rows = _flatten_comparison(comparison)
+
+    console = Console()
+
+    table = Table(
+        title="Hash file validation",
+        title_style="bold",
+        show_lines=False,
+    )
+    table.add_column("Key", style="cyan", no_wrap=True)
+    table.add_column("Status", justify="center")
+
+    passed = 0
+    for key, status in rows:
+        if status is True:
+            passed += 1
+            table.add_row(key, Text("PASS", style="bold green"))
+        elif status is False:
+            table.add_row(key, Text("FAIL", style="bold red"))
+        else:
+            table.add_row(key, Text("MISSING", style="bold yellow"))
+
+    console.print(table)
+    failures = sum(status is False for _, status in rows)
+    missing = sum(status is None for _, status in rows)
+    console.print(
+        f"[bold]Summary:[/bold] {passed} passed, "
+        f"{failures} failed, {missing} missing"
+    )
+    if strict is False:
+        assert (failures + missing) == 0, "Data validation resulted in one or more failures/misisng entries."
+    return comparison

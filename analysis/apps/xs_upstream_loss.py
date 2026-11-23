@@ -14,7 +14,6 @@ import awkward as ak
 from particle import Particle
 
 from python.analysis import application
-from python.analysis import common
 from python.analysis import fitting
 from python.analysis import io
 from python.analysis import kinematics

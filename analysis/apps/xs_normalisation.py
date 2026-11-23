@@ -7,7 +7,6 @@ Author: Shyam Bhuller
 Description: Computes normalisation for beam pion analysis.
 """
 
-import os
 import argparse
 
 import awkward as ak
@@ -15,7 +14,6 @@ import awkward as ak
 from rich import print
 
 from python.analysis import application
-from python.analysis import common
 from python.analysis import io
 from python.analysis import ntuple
 from python.analysis import plotting

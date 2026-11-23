@@ -16,7 +16,6 @@ import pandas as pd
 from rich import print
 
 from python.analysis import application
-from python.analysis import common
 from python.analysis import ntuple
 from python.analysis import selection
 from python.analysis import tags

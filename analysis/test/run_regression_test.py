@@ -62,7 +62,7 @@ def run_regression_test(args : argparse.Namespace):
         write_json(cfg, f"{work_dir}/config.json")
 
         # run the script
-        subprocess.run(["run_analysis.py", "-o", work_dir, "-c", f"{work_dir}/config.json", "--cpus", str(args.cpus)])
+        subprocess.run(["run_analysis.py", "-o", work_dir, "-c", f"{work_dir}/config.json", "--cpus", str(args.cpus), "--validate", "--strict"])
         print("Test completed.")
     return
 

@@ -7,9 +7,8 @@ Author: Shyam Bhuller
 Description: Plots regions information for different combination of region definitions.
 """
 import argparse
-import os
 
-from python.analysis import application, common, ntuple, plotting, regions, samples
+from python.analysis import application, ntuple, plotting, regions, samples
 
 from rich import print
 

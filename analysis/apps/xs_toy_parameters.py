@@ -28,7 +28,6 @@ from python.analysis import ntuple
 from python.analysis import plotting
 from python.analysis import regions
 from python.analysis import samples
-from python.analysis import selection
 from python.analysis import tags
 from python.analysis import beam
 from python.analysis.plotting import plots

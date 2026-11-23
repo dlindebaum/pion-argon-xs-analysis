@@ -7,12 +7,10 @@ Author: Shyam Bhuller
 Description: Computes fits for the beam quality selection and stores them in a json file to be used with the full selection.
 """
 import argparse
-import os
 
 from rich import print
 
 from python.analysis import application
-from python.analysis import common
 from python.analysis import io
 from python.analysis import ntuple
 from python.analysis import vector
@@ -79,7 +77,6 @@ def main(args):
         fit_values[s] = quality.fits(args, outputs[s], outdir, s)
 
         #* write to json file
-        os.makedirs(args.out, exist_ok = True)
         fname = s + "_beam_quality_fit_values.json"
         hashes[fname] = io.write_json(fit_values[s], outdir + fname)
         print(f"fit values written to {outdir + fname}")

@@ -7,13 +7,11 @@ Author: Shyam Bhuller
 Description: Produces plots and fits for the beam scraper study, producing thresholds which dictate what events are beam scrapers.
 """
 import argparse
-import os
 
 from particle import Particle
 from rich import print
 
 from python.analysis import application
-from python.analysis import common
 from python.analysis import kinematics
 from python.analysis import io
 from python.analysis import ntuple
