@@ -28,6 +28,7 @@ from apps import (
 from python.analysis.ntuple import calculate_batches, file_len
 from python.analysis.application import ApplicationArguments, argparse, get_template_config
 from python.analysis.io import write_json, read_json
+from python.analysis.validation import validate
 
 
 def template_toy_config(toy_parameters_dir : str, n_events : int, seed : int, max_cpus : int, step : float, p_init : float, region_selection : str):
@@ -125,7 +126,7 @@ def step_plan(args : argparse.Namespace, no_data : bool, n_data : list):
     """
     existing = os.listdir(args.out) if os.path.isdir(args.out) else []
     steps = [
-        ("normalisation", (not no_data) and ((args.norm is None) or ("beam_norm" not in existing))),
+        ("normalisation", (not no_data) and ((args.norm is None) or ("normalisation" not in existing))),
         ("beam_quality", (not hasattr(args, "mc_beam_quality_fit")) or ((len(n_data) > 0) and (not hasattr(args, "data_beam_quality_fit")))),
         ("beam_scraper", not hasattr(args, "mc_beam_scraper_fit")),
         ("photon_correction", hasattr(args, "shower_correction") and (args.shower_correction["correction_params"] is None)),
@@ -151,6 +152,12 @@ def step_plan(args : argparse.Namespace, no_data : bool, n_data : list):
         ]
 
     return planned
+
+
+def run_validation(args : argparse.Namespace):
+    if args.validate is not None:
+        validate(f"{args.out}/.hash_dict.json", strict=args.strict)
+    return
 
 
 def main(args):
@@ -190,11 +197,12 @@ def main(args):
         if "normalisation" in planned_steps:
             print("calculate beam normalisation")
             xs_normalisation.main(args)
-            output_path = args.out + "beam_norm/"
+            output_path = args.out + "normalisation/"
             print("outputs: " + output_path)
             norm = read_json(os.path.abspath(output_path + "norm.json"))
             update_config(args.config, {"norm" : norm["norm"]})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "normalisation": return
 
         #* beam quality
@@ -215,6 +223,7 @@ def main(args):
             new_config_entry["truncate"] = args.beam_quality_truncate
             update_config(args.config, {"BEAM_QUALITY_FITS" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "beam_quality": return
 
         #* beam scraper
@@ -235,6 +244,7 @@ def main(args):
             new_config_entry["energy_bins"] = args.beam_scraper_energy_bins
             update_config(args.config, {"BEAM_SCRAPER_FITS" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "beam_scraper": return
 
         #* photon energy correction
@@ -255,6 +265,7 @@ def main(args):
             new_config_entry["correction"] = "response"
             update_config(args.config, {"SHOWER_ENERGY_CORRECTION" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "photon_correction": return
 
         #* selection studies
@@ -287,6 +298,7 @@ def main(args):
                     new_config_entry[k] = {i : os.path.abspath(output_path + v + "/" + j) for i, j in mask_map.items() if os.path.isfile(output_path + v + "/" + j)}
             update_config(args.config, {"SELECTION_MASKS" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "selection": return
 
         #* beam reweight
@@ -306,6 +318,7 @@ def main(args):
             new_config_entry["strength"] = args.beam_reweight["strength"]
             update_config(args.config, {"BEAM_REWEIGHT" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "reweight": return
 
         #* upstream correction
@@ -329,13 +342,15 @@ def main(args):
             new_config_entry["bins"] = args.upstream_loss_bins
             update_config(args.config, {"UPSTREAM_ENERGY_LOSS" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "upstream_correction": return
 
         #* region plots
         if "region_plots" in planned_steps:
             print("run region plots")
             xs_regions.main(args)
-            # special case where the main config is not updated, rather the results from this would be used in the toy configurations
+            # special case where the main config is not updated.
+            run_validation(args)
         if args.stop == "region_plots": return
 
         #* analysis input
@@ -357,24 +372,28 @@ def main(args):
                     new_config_entry[k] = os.path.abspath(output_path + v)
             update_config(args.config, {"ANALYSIS_INPUTS" : new_config_entry})
             args = update_args(processing_args) # reload config to continue
+            run_validation(args)
         if args.stop == "analysis_input": return
 
         #* mach3_input
         if "mach3_input" in planned_steps:
             print("run mach3_input")
             xs_mach3_input.main(args)
+            run_validation(args)
         if args.stop == "mach3_input": return
 
         #* fit parameter configuration generation
         if "fit_model" in planned_steps:
             print("run generate fit model")
             xs_generate_fit_model.main(args)
+            run_validation(args)
         if args.stop == "cross_section": return
 
         #* cross section extraction
         if "cross_section" in planned_steps:
             print("run cross section extraction")
             xs_cross_section.main(args)
+            run_validation(args)
         if args.stop == "cross_section": return
 
     return
@@ -396,6 +415,8 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", dest="dry_run", action = "store_true", help = "Print the list of apps to execute without running them.")
     parser.add_argument("--cpus", type = int, default = 1)
     parser.add_argument("-R", "--ROOT", dest = "root", action="store_true", help = "Saves the output to ROOT files in addition to the dill files.")
+    parser.add_argument("-v", "--validate", dest = "validate", action="store_true", help="run the validation of produced files.")
+    parser.add_argument("--strict", dest = "strict", action = "store_true", help="Strict validation, analysis will fail if validation does not pass.")
 
     original_args = parser.parse_args()
     
