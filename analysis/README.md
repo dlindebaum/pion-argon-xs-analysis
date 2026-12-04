@@ -76,7 +76,7 @@ Make a directory, and in the directory copy the pre-made 2 GeV configuration:
 ```
 mkdir analysis_simplified/
 cd analysis_simplified/
-cp <path to python repo>/pion-argon-xs-analysis/analysis/config/cex_analysis_2GeV_config.json .
+cp <path to python repo>/pion-argon-xs-analysis/analysis/config/xs_analysis_2GeV_config.json .
 ```
 
 In the following add the configuration information for the analysis inputs:
@@ -94,7 +94,7 @@ In the following add the configuration information for the analysis inputs:
 The fit model can be recreated for convenience (e.g. different binning), and to do so, run the following:
 
 ```
-cex_generate_fit_model.py -c cex_analysis_2GeV_config.json -o .
+xs_generate_fit_model.py -c xs_analysis_2GeV_config.json -o .
 ```
 
 You will find the fit model created in the workspace: `fit_model/PDSPFitModel.yaml`
@@ -139,11 +139,11 @@ Once the fit is performed, you should get an output root file `Test.root`. This 
 Run the following:
 
 ```
-cex_cross_section.py -c cex_analysis_2GeV_config.json -o .
+xs_cross_section.py -c xs_analysis_2GeV_config.json -o .
 ```
 
 
-Core modules are Master.py, vector.py and Plots.py (optional). A simple example of how to look at true data is shown in `cex_beam_quality.py`, and the other scripts are more complicated examples of how to analyse nTuples. For further detail on each module you can read the docstrings.
+Core modules are Master.py, vector.py and Plots.py (optional). A simple example of how to look at true data is shown in `xs_beam_quality.py`, and the other scripts are more complicated examples of how to analyse ntuples. For further detail on each module you can read the docstrings.
 ## Run cross section analysis
 
 ### Simple
@@ -154,13 +154,13 @@ The cross section analysis can be run using the regression test script, with the
 run_regression_test.py -d . -f <path to ntuples>
 ```
 
-Note that the file path is searched recusively, so you can just share the single file path. It will match the ntuple file name in the reference 2GeV configuration to the files it searches. Due to this, the regression test currently only runs with the 2 GeV Dataset.
+Note that the file path is searched recusively, so you can just share the single file path. It will match the ntuple file name in the reference 2GeV configuration to the files it searches. Due to this, the regression test currently only runs with the 2 GeV Dataset. Furthermore, strict checking is done for the regression test where it will fail if the complete workarea hashes don't match the expected values for the hashes.
 
 Optionally, you can include the option `--cpus` to use more cpus for multiprocessing. The output analysis area will be timestamped and contain a complete configuration, and if ran sucessfully full plots to study. Note that no fit is preformed so the only measurements are prefit cross sections based on a cheated MC sample.
 
 ### Advanced
 ---
-This is run using configuration files, located in `config/`. All applications and notebooks which run the with the prefix `cex`. To run the entire analysis chain except the Fit, `run_analysis.py`. Note that if the fit is not run, the cross section extraction will only calculate the prefit cross section from MC.
+This is run using configuration files, located in `config/`. All applications and notebooks which run the with the prefix `xs`. To run the entire analysis chain except the Fit, `run_analysis.py`. Note that if the fit is not run, the cross section extraction will only calculate the prefit cross section from MC.
 
 First, make a work area in this directory:
 
@@ -177,12 +177,12 @@ To create a template configuration called `analysis_config.json`, run the follow
 run_analysis.py -C analysis_config.json -o .
 ```
 
-This configuration requires entry of basic information such as data file location and some configurations settings some apps cannot run without. To work off a minimal application with the basic information (except MC file location) settings check `config/cex_analysis_2GeV_config.json`.
+This configuration requires entry of basic information such as data file location and some configurations settings some apps cannot run without. To work off a minimal application with the basic information (except MC file location) settings check `config/xs_analysis_2GeV_config.json`.
 
 For now, copy the minimal config file to your area:
 
 ```bash
-cp ../../config/cex_analysis_2GeV_config.json analysis_config.json
+cp ../../config/xs_analysis_2GeV_config.json analysis_config.json
 ```
 
 open the file and note the first three entries in the json file:
@@ -313,7 +313,7 @@ tables_mc:
 beam  loose_photon  loose_pi  null_pfo  photon  pi  pi0
 
 upstream_loss:
-cex_upstream_loss_plots.pdf  fit_parameters.json  output.dill
+xs_upstream_loss_plots.pdf  fit_parameters.json  output.dill
 
 xs_measurement:
 cross_section_plots.pdf
@@ -364,7 +364,7 @@ run_analysis.py -c analysis_config.json -o . --skip <selection, photon_correctio
 check `--help` for the names of all the apps which can be skipped or forced to run.
 
 ## Toy generator (Deprecated)
-To generate toys, you need to have run `cex_toy_parameters.py`. Then create a new json file to create your toy sample. An example template for the toy configuration is
+To generate toys, you need to have run `xs_toy_parameters.py`. Then create a new json file to create your toy sample. An example template for the toy configuration is
 
 ```[json]
 {
@@ -394,7 +394,7 @@ Note that the beam profile takes a file in the example, but this can also be rep
 to generate the toy run
 
 ```
-cex_toy_generator.py -c <your_toy_config_file>
+xs_toy_generator.py -c <your_toy_config_file>
 ```
 
 which will produce an HDF5 file with the generated toy sample. Note the toy sample is used for systematic studies, but can also be used to do the fit, background estimation and cross section measurement.
@@ -403,16 +403,16 @@ which will produce an HDF5 file with the generated toy sample. Note the toy samp
 
 Make sure to run all the steps in `run_analysis.py` and have a configuration for a toy template file and toy data sample (the difference being reduced stats). Then run the following 
 
-`cex_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement>`
+`xs_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement>`
 
 where, similar to `run_analysis.py` you can provide the argument `run`, `skip` and `regen`, then give a list of all the systematics you wish to evaluate.
 
 An example would be (to evaluate the mc stat uncertainty.):
 
-`cex_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement> --run mc_stat`
+`xs_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement> --run mc_stat`
 
 **WARNING THIS WILL TAKE A LONG TIME IF YOU DO `--run all` SO BE CAUTIOUS**
 
 To make a plot of the central value + any systematics you did generate, run
 
-`cex_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement> --plot`.
+`xs_systematics.py -c <analysis configuration file> -o <analysis directory> --cv <dill file of your central value measurement> --plot`.
