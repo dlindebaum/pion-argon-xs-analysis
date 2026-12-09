@@ -133,7 +133,7 @@ class AnalysisInput:
                 file (str): File path.
 
             Returns:
-                dict: Data content hash for comparison.
+                str: Data content hash for comparison.
         """
         return io.write_dill(file, self)
 
@@ -145,7 +145,7 @@ class AnalysisInput:
                 file (str): File path.
 
             Returns:
-                dict: Data content hash for comparison.
+                str: Data content hash for comparison.
         """
         file_writer = io.RootIO(file)
         return file_writer.write_data(vars(self), None, True)

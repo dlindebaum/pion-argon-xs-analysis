@@ -123,8 +123,6 @@ def main(args):
     plotting.styles.set_plot_style(extend_colors = True)
     outdir = args.out + "selection/"
 
-    hashes = {}
-
     output_mc = selection.processing.merge_selection_masks(selection.processing.merge_multiproccess_output(application.processing(["mc"], "selection", args, run, False, outname = "output_mc")["mc"]))
 
     output_data = None
