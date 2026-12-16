@@ -126,14 +126,14 @@ def main(args : argparse.Namespace):
     print(table_data)
     print(table_mc)
 
-    table_data.to_hdf(out + "selection_data.hdf5", key = "df")
-    table_mc.to_hdf(out + "selection_mc.hdf5", key = "df")
+    hashes = {}
+    hashes["selection_data.hdf5"] = io.write_hdf5(out + "selection_data.hdf5", obj=table_data)
+    hashes["selection_mc.hdf5"] = io.write_hdf5(out + "selection_mc.hdf5", obj=table_mc)
     os.makedirs(out + "plots/", exist_ok = True)
 
     with plotting.PlotBook(out + "plots/" + "reweight_fits.pdf", True) as book:
         results = reweight.reweight(output_mc["sideband"]["p_inst"], output_data["sideband"]["p_inst"], args.beam_momentum, 20, np.array([0.75, 1.25]), book = book)
 
-    hashes = {}
     for r in results:
         with plotting.PlotBook(out + "plots/" + f"reweight_results_{r}.pdf", True) as book:
             reweight.reweight_results(output_mc["sideband"], output_data["sideband"], args, 25, results, r, book = book)
@@ -165,7 +165,7 @@ def main(args : argparse.Namespace):
             chi2_table[s][k] = (b - 1) * common.weighted_chi_sqr(data_counts.astype(float), v.astype(float), v.astype(float))
 
     table = pd.DataFrame(chi2_table)
-    table.to_hdf(out + "chi2_reweight.hdf5", key = "df")
+    io.write_hdf5(out + "chi2_reweight.hdf5", obj=table)
     table.to_latex(out + "chi2_reweight.tex")
 
     return hashes

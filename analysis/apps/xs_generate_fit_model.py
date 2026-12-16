@@ -9,51 +9,39 @@ Description: Script that creates the systematics.yaml file for MaCh3 that define
 import itertools
 import os
 
+import numpy as np
+
 from rich import print
 
-from python.analysis import application, samples, slices
+from python.analysis import application, io, samples, slices
 
-def make_systematic(proc_info : tuple, init_bin : tuple, end_bin : tuple):
-    """ Format one MaCh3 normalization systematic for a process and energy-bin pair.
-
-        Args:
-            proc_info (tuple): Process name and its mode/fiducial-region metadata.
-            init_bin (tuple): Initial-energy bin name and lower/upper edges.
-            end_bin (tuple): End-energy bin name and lower/upper edges.
-
-        Returns:
-            str: YAML block defining the requested systematic.
-    """
-    init_low, init_high = init_bin[1]
-    end_low, end_high = end_bin[1]
-    z_low, z_high = proc_info[1]["z_region"]
-    mode = proc_info[1]["mode"]
-
+def make_systematic(proc_info : tuple, init_bin : tuple, end_bin : tuple) -> dict:
     name = f"True{proc_info[0]}-Init_{init_bin[0]}-End_{end_bin[0]}"
+    return {
+        "Systematic" : {
+            "Names" : {"FancyName" : name, "ParameterName" : name}
+        },
+        "SampleNames" : io.FlowList(["PDSP"]),
+        "Mode" : io.FlowList([proc_info[1]["mode"]]),
+        "Error" : 0.1,
+        "FlatPrior" : True,
+        "ParameterBounds" : io.FlowList([0, 4]),
+        "ParameterGroup" : "Fit",
+        "KinematicCuts" : [
+            {"TrueKEInt" : io.FlowList(end_bin[1])},
+            {"TrueKEIni" : io.FlowList(init_bin[1])},
+            {"TrueEndZ" : io.FlowList(proc_info[1]["z_region"])},
+        ],
+        "ParameterValues" : {
+            "Generator" : 1.0,
+            "PreFitValue" : 1.0
+        },
+        "Type" : "Norm",
+        "StepScale" : {
+            "MCMC" : 0.01
+        }
+    }
 
-    return  f"""
-- Systematic:
-    Names:
-      FancyName: {name}
-      ParameterName: {name}
-
-    SampleNames: ["PDSP"]
-    Mode: [{mode}]
-    Error: 0.1
-    FlatPrior: true
-    ParameterBounds: [0, 4]
-    ParameterGroup: Fit
-    KinematicCuts:
-      - TrueKEInt: [{end_low}, {end_high}]
-      - TrueKEIni: [{init_low}, {init_high}]
-      - TrueEndZ: [{z_low}, {z_high}]
-    ParameterValues:
-      Generator: 1.
-      PreFitValue: 1.
-    Type: Norm
-    StepScale:
-      MCMC: 0.01
-"""
 
 def slices_to_model_bins(energy_slices : slices.Slices) -> dict[tuple]:
     """ Convert analysis energy slices to MaCh3 initial/end bin ranges.
@@ -65,8 +53,6 @@ def slices_to_model_bins(energy_slices : slices.Slices) -> dict[tuple]:
             dict[tuple]: Ordered bin labels mapped to lower and upper energy edges.
     """
     model_bins = [0] + list(energy_slices.edges[::-1]) + [999999]
-    # model_bins = np.where(model_bins == energy_slices.underflow_pos, 0, model_bins)
-    # model_bins = np.where(model_bins == energy_slices.overflow_pos, 999999, model_bins)
 
     bins = {}
     for i in range(len(model_bins)-1):
@@ -76,7 +62,7 @@ def slices_to_model_bins(energy_slices : slices.Slices) -> dict[tuple]:
             k = "Over"
         else:
             k = str(i-1)
-        bins[k] = (model_bins[i], model_bins[i+1])
+        bins[k] = np.array([model_bins[i], model_bins[i+1]]).tolist() # guarantee object is a python native type.
     return bins
 
 
@@ -115,13 +101,13 @@ def main(args : application.argparse.Namespace):
 
     outdir = args.out + "/fit_model/"
     os.makedirs(outdir, exist_ok=True)
-    with open(f"{outdir}PDSPFitModel.yaml", "w") as f: #? might want to look at any modules for parsing yamls.
-        f.write("Systematics:\n")
-        for end_bin, init_bin in itertools.combinations_with_replacement(model_bins.items(), 2):
-            for proc_info in process_info.items():
-                f.write(make_systematic(proc_info, init_bin, end_bin)) #! yaml files are not hashed currently.
-    
-    return
+    model = {"Systematics" : []}
+    for end_bin, init_bin in itertools.combinations_with_replacement(model_bins.items(), 2):
+        for proc_info in process_info.items():
+            model["Systematics"].append(make_systematic(proc_info, init_bin, end_bin))
+
+    f_name = f"PDSPFitModel.yaml"
+    return {f_name : io.write_yaml(model, outdir + f_name)}
 
 if __name__ == "__main__":
 

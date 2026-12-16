@@ -46,8 +46,7 @@ def main(args : argparse.Namespace):
 
     print(f"{output_mc=}")
 
-    regions.region_study(output_mc, out)
-    return
+    return regions.region_study(output_mc, out)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description = "Analyses MC ntuples in order to visualise the region identifications.")

@@ -101,6 +101,7 @@ def run(i : int, file_desc : ntuple.FileDescriptor, n_events : int, start : int,
 def main(args):
     plotting.styles.set_plot_style(False)
     out = args.out + "shower_energy_correction/"
+    hashes = {}
 
     #! inconsistency here; output should be dill files but instead this is a HDF5 dataframe, so application processing is bypassed.
     if (not os.path.isfile(out + "photon_energies.hdf5")) or args.regen:
@@ -115,9 +116,11 @@ def main(args):
         print(output_tags)
 
         os.makedirs(out, exist_ok = True)
-        output_photons.to_hdf(out + "photon_energies.hdf5", "all_photons") #! hdf5 files are not hashed
-        output_pairs.to_hdf(out + "photon_energies.hdf5", "photon_pairs")
-        output_tags.to_hdf(out + "photon_energies.hdf5", "tags")
+        hashes["photon_energies.hdf5"] = io.write_hdf5(out + "photon_energies.hdf5", dictionary={
+            "all_photons" : output_photons,
+            "photon_pairs" : output_pairs,
+            "tags" : output_tags
+        })
 
     df = io.read_hdf5(out + "photon_energies.hdf5")["all_photons"]
     df["residual"] = df.reco_shower_energy - df.true_energy
@@ -166,7 +169,6 @@ def main(args):
         }
     for p in response_params}
 
-    hashes = {}
     for name, p in params.items():
         sf = [len(f'{p["error"][f"p{i}"]:.1g}') - 1 for i in range(len(p["value"]))]
         table = pd.DataFrame({f"$p_{{{i}}}$" : f'{p["value"][f"p{i}"]:.{sf[i]}f} $\\pm$ {p["error"][f"p{i}"]:.1g}' for i in range(len(p["value"]))}, index = [0])

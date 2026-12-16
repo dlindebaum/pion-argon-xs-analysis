@@ -142,6 +142,7 @@ def merge_hash_dict(dicts : list[dict]) -> dict:
     """
     merged_dict = {}
     for d in dicts:
+        if d is None: continue
         for k, v in d.items():
             if k not in merged_dict:
                 merged_dict[k] = v

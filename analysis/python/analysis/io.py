@@ -13,6 +13,7 @@ import awkward as ak
 import pandas as pd
 import tables
 import uproot
+import yaml
 
 from python.analysis import validation
 
@@ -90,20 +91,71 @@ def append_json(obj : any, file : str) -> str:
     return validation.create_hash_from_data(dictionary)
 
 
-def write_hdf5(dictionary : dict, file : str) -> str:
-    """ Write dictionary to a HDF5 file.
+class FlowList(list):
+    pass
+
+
+def represent_flow_list(dumper, data):
+    return dumper.represent_sequence(
+        "tag:yaml.org,2002:seq",
+        data,
+        flow_style=True,
+    )
+
+
+yaml.Dumper.add_representer(FlowList, represent_flow_list)
+
+def write_yaml(obj : dict | list, file : str) -> str:
+    """ Write YAML file.
+
+    Args:
+        obj (dict | list): Object to write.
+        file (str): File path.
+
+    Returns:
+        str: Data content hash for comparison.
+    """
+    with open(file, "w") as f:
+        yaml.dump(obj, f, indent = 2, default_flow_style=False, sort_keys=False)
+    return validation.create_hash_from_data(obj)
+
+
+def read_yaml(file : str) -> dict | list:
+    """ Read YAML file.
+
+    Args:
+        file (str): File path.
+
+    Returns:
+        dict | list: Loaded object.
+    """
+    with open(file, "r") as f:
+        return yaml.load(f)
+
+
+def write_hdf5(file : str, dictionary : dict = None, obj : any = None) -> str:
+    """ Write dictionary to a HDF5 file. Will optionally accept a single object or dictionary of objects.
 
         Args:
-            dictionary (dict): Dictionary to save.
+            dictionary (dict): Dictionary of objects to save.
+            obj (any): single object to be saved.
             file (str): File.
 
         Returns:
             str: Data content hash for comparison.        
     """
+    if (dictionary is None) == (obj is None):
+        raise Exception("Either dictionary or object must be chosen (not both).")
+
+    if dictionary is not None:
+        d = dictionary
+    else:
+        d = {"df" : obj}
+
     with pd.HDFStore(file) as hdf:
-        for k, v in dictionary.items():
+        for k, v in d.items():
             hdf.put(k, v)
-    return validation.create_hash_from_data(dictionary)
+    return validation.create_hash_from_data(d)
 
 
 def read_hdf5(file : str) -> pd.DataFrame | dict[pd.DataFrame]:
