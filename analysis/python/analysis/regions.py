@@ -13,7 +13,7 @@ import awkward as ak
 import numpy as np
 import pandas as pd
 
-from python.analysis import common, ntuple, plotting, samples, selection, tags
+from python.analysis import common, io, ntuple, plotting, samples, selection, tags
 from python.analysis.plotting import plots
 
 @common.timer
@@ -100,14 +100,18 @@ def count_in_regions(true_regions : dict, reco_regions : dict, selection_efficin
     return counts
 
 @common.timer
-def region_study(region_selections : dict[dict], out : str):
+def region_study(region_selections : dict[dict], out : str) -> dict:
     """Plot reco-vs-truth region matrices and save per-region fractions and purity-efficiency summaries.
 
         Args:
             region_selections (dict[dict]): Region masks grouped by sample, with ``reco_regions`` and ``true_regions`` entries.
             out (str): Output directory for the region plots, HDF5 fraction tables, and LaTeX summary.
+
+    Returns:
+        dict: hashes for any validation compatible file outputs.
     """
     os.makedirs(out + "reco_regions/", exist_ok = True)
+    hashes = {}
     pdf = plotting.PlotBook(out + "reco_regions/reco_regions_study")
     pe = {}
     pe_index_labels = None
@@ -142,9 +146,9 @@ def region_study(region_selections : dict[dict], out : str):
 
         fractions_df = counts / np.sum(counts, axis = 1)[:, np.newaxis]
         fractions_df = pd.DataFrame(np.array(fractions_df).T, columns = true_regions, index = reco_regions) # columns are the true regions, so index over those to get the fractions
-        fractions_df.to_hdf(out + f"reco_regions/{r}_reco_region_fractions.hdf5", "df")
+        hashes[f"{r}_reco_region_fractions.hdf5"] = io.write_hdf5(out + f"reco_regions/{r}_reco_region_fractions.hdf5", obj=fractions_df)
     pdf.close()
     print(pe)
     print(pe_index_labels)
     pd.DataFrame(pe, index = pe_index_labels).style.format(precision = 2).to_latex(out + "reco_regions/pe.tex")
-    return
+    return hashes

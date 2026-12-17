@@ -154,13 +154,13 @@ The cross section analysis can be run using the regression test script, with the
 run_regression_test.py -d . -f <path to ntuples>
 ```
 
-Note that the file path is searched recusively, so you can just share the single file path. It will match the ntuple file name in the reference 2GeV configuration to the files it searches. Due to this, the regression test currently only runs with the 2 GeV Dataset.
+Note that the file path is searched recusively, so you can just share the single file path. It will match the ntuple file name in the reference 2GeV configuration to the files it searches. Due to this, the regression test currently only runs with the 2 GeV Dataset. Furthermore, strict checking is done for the regression test where it will fail if the complete workarea hashes don't match the expected values for the hashes.
 
 Optionally, you can include the option `--cpus` to use more cpus for multiprocessing. The output analysis area will be timestamped and contain a complete configuration, and if ran sucessfully full plots to study. Note that no fit is preformed so the only measurements are prefit cross sections based on a cheated MC sample.
 
 ### Advanced
 ---
-This is run using configuration files, located in `config/`. All applications and notebooks which run the with the prefix `cex`. To run the entire analysis chain except the Fit, `run_analysis.py`. Note that if the fit is not run, the cross section extraction will only calculate the prefit cross section from MC.
+This is run using configuration files, located in `config/`. All applications and notebooks which run the with the prefix `xs`. To run the entire analysis chain except the Fit, `run_analysis.py`. Note that if the fit is not run, the cross section extraction will only calculate the prefit cross section from MC.
 
 First, make a work area in this directory:
 
